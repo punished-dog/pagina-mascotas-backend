@@ -1,0 +1,1500 @@
+{
+  "info": {
+    "_postman_id": "1d1fe037-2663-463b-8fe7-e38122b82769",
+    "name": "GuauMiau API v1",
+    "description": "Pruebas de los tres microservicios de GuauMiau. Ejecutar en orden con el Runner de Postman (los tokens se guardan solos en variables de la colección).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Autenticación (ms-usuarios)",
+      "item": [
+        {
+          "name": "Login con credenciales correctas (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/login",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin@duoc.cl\",\n  \"password\": \"admin123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "const datos = pm.response.json();",
+                  "pm.test(\"Entrega access y refresh token\", function () { pm.expect(datos.accessToken).to.be.a(\"string\"); pm.expect(datos.refreshToken).to.be.a(\"string\"); });",
+                  "pm.test(\"El usuario es ADMIN\", function () { pm.expect(datos.usuario.rol).to.eql(\"ADMIN\"); });",
+                  "pm.collectionVariables.set(\"tokenAdmin\", datos.accessToken);",
+                  "pm.collectionVariables.set(\"refreshAdmin\", datos.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con contraseña incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/login",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin@duoc.cl\",\n  \"password\": \"otra\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Mensaje genérico\", function () { pm.expect(pm.response.json().mensaje).to.eql(\"Correo o contraseña incorrectos\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login vendedor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/login",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"vendedor@duoc.cl\",\n  \"password\": \"vende123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"tokenVendedor\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/login",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"camila@gmail.com\",\n  \"password\": \"cami2024\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"tokenCliente\", pm.response.json().accessToken);",
+                  "pm.collectionVariables.set(\"idCliente\", pm.response.json().usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Datos del usuario del token (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/me",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Es Camila\", function () { pm.expect(pm.response.json().correo).to.eql(\"camila@gmail.com\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renovar con refresh token válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/refresh",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshAdmin}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Entrega tokens nuevos\", function () { pm.expect(pm.response.json().accessToken).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renovar usando un access token (no permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/refresh",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{tokenAdmin}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petición con token alterado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAlterado}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/me",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const partes = pm.collectionVariables.get(\"tokenAdmin\").split(\".\");",
+                  "partes[2] = partes[2].split(\"\").reverse().join(\"\");",
+                  "pm.collectionVariables.set(\"tokenAlterado\", partes.join(\".\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro público siempre crea CLIENTE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/auth/registro",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"run\": \"{{runNuevo}}\",\n  \"nombre\": \"Prueba\",\n  \"apellidos\": \"Postman\",\n  \"correo\": \"postman{{$randomInt}}@gmail.com\",\n  \"password\": \"clave1\",\n  \"region\": \"Region Metropolitana de Santiago\",\n  \"comuna\": \"Maipu\",\n  \"direccion\": \"Calle 1\",\n  \"rol\": \"ADMIN\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"El rol es CLIENTE aunque se pidió ADMIN\", function () { pm.expect(pm.response.json().usuario.rol).to.eql(\"CLIENTE\"); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function dv(n){let s=0,m=2;for(let i=n.length-1;i>=0;i--){s+=Number(n[i])*m;m=m===7?2:m+1;}const r=11-(s%11);return r===11?\"0\":r===10?\"K\":String(r);}",
+                  "const cuerpo=String(10000000+Math.floor(Math.random()*9000000));",
+                  "pm.collectionVariables.set(\"runNuevo\", cuerpo+dv(cuerpo));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Un administrador no puede eliminarse a sí mismo",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/usuarios/1",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente no puede listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/v1/usuarios",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Productos (ms-productos)",
+      "item": [
+        {
+          "name": "Listar productos sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trae el catálogo\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PM{{$randomInt}}\",\n  \"nombre\": \"Galletas para perro 500g\",\n  \"descripcion\": \"Galletas horneadas sabor carne.\",\n  \"precio\": 4990,\n  \"oferta\": 10,\n  \"stock\": 30,\n  \"stockCritico\": 5,\n  \"imagen\": \"/fotos/producto4.png\",\n  \"categoriaId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con token de cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PM{{$randomInt}}\",\n  \"nombre\": \"Galletas para perro 500g\",\n  \"descripcion\": \"Galletas horneadas sabor carne.\",\n  \"precio\": 4990,\n  \"oferta\": 10,\n  \"stock\": 30,\n  \"stockCritico\": 5,\n  \"imagen\": \"/fotos/producto4.png\",\n  \"categoriaId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con token de administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PM{{$randomInt}}\",\n  \"nombre\": \"Galletas para perro 500g\",\n  \"descripcion\": \"Galletas horneadas sabor carne.\",\n  \"precio\": 4990,\n  \"oferta\": 10,\n  \"stock\": 30,\n  \"stockCritico\": 5,\n  \"imagen\": \"/fotos/producto4.png\",\n  \"categoriaId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"idProductoNuevo\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"codigoNuevo\", pm.response.json().codigo);",
+                  "pm.test(\"Calcula el precio con oferta\", function () { pm.expect(pm.response.json().precioFinal).to.eql(4491); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con código repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"AL001\",\n  \"nombre\": \"Galletas para perro 500g\",\n  \"descripcion\": \"Galletas horneadas sabor carne.\",\n  \"precio\": 4990,\n  \"oferta\": 10,\n  \"stock\": 30,\n  \"stockCritico\": 5,\n  \"imagen\": \"/fotos/producto4.png\",\n  \"categoriaId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto sin nombre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"XX999\",\n  \"nombre\": \"\",\n  \"descripcion\": \"Galletas horneadas sabor carne.\",\n  \"precio\": 4990,\n  \"oferta\": 10,\n  \"stock\": 30,\n  \"stockCritico\": 5,\n  \"imagen\": \"/fotos/producto4.png\",\n  \"categoriaId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Indica el campo con error\", function () { pm.expect(pm.response.json().errores).to.have.property(\"nombre\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con oferta mayor a 90%",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"XX998\",\n  \"nombre\": \"Galletas para perro 500g\",\n  \"descripcion\": \"Galletas horneadas sabor carne.\",\n  \"precio\": 4990,\n  \"oferta\": 95,\n  \"stock\": 30,\n  \"stockCritico\": 5,\n  \"imagen\": \"/fotos/producto4.png\",\n  \"categoriaId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar producto con token de vendedor",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVendedor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar categoría con productos",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/categorias/1",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Descontar stock directo desde el navegador (no permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/stock/descontar",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "stock",
+                "descontar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": 1,\n      \"cantidad\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Producto que no existe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/99999",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "99999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Compras (ms-ventas + ms-productos)",
+      "item": [
+        {
+          "name": "Stock antes de comprar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"stockAntes\", pm.response.json().stock);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprar con stock insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": {\n    \"nombre\": \"Camila\",\n    \"apellidos\": \"Diaz Munoz\",\n    \"correo\": \"camila@gmail.com\"\n  },\n  \"direccion\": {\n    \"calle\": \"Calle Arturo Prat 88\",\n    \"departamento\": \"\",\n    \"region\": \"Region de Valparaiso\",\n    \"comuna\": \"Vina del Mar\",\n    \"indicaciones\": \"\"\n  },\n  \"items\": [\n    {\n      \"productoId\": \"{{idProductoNuevo}}\",\n      \"cantidad\": 99\n    }\n  ],\n  \"cupon\": \"\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El stock no cambió",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stock igual\", function () { pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get(\"stockAntes\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprar con stock suficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": {\n    \"nombre\": \"Camila\",\n    \"apellidos\": \"Diaz Munoz\",\n    \"correo\": \"camila@gmail.com\"\n  },\n  \"direccion\": {\n    \"calle\": \"Calle Arturo Prat 88\",\n    \"departamento\": \"\",\n    \"region\": \"Region de Valparaiso\",\n    \"comuna\": \"Vina del Mar\",\n    \"indicaciones\": \"\"\n  },\n  \"items\": [\n    {\n      \"productoId\": \"{{idProductoNuevo}}\",\n      \"cantidad\": 2\n    }\n  ],\n  \"cupon\": \"\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set(\"idBoleta\", b.id);",
+                  "pm.test(\"El backend calcula el total con el precio de oferta y despacho\", function () { pm.expect(b.subtotal).to.eql(8982); pm.expect(b.despacho).to.eql(3990); pm.expect(b.total).to.eql(12972); });",
+                  "pm.test(\"Queda asociada al cliente\", function () { pm.expect(b.usuarioId).to.eql(Number(pm.collectionVariables.get(\"idCliente\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El stock bajó en ms-productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stock bajó en 2\", function () { pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get(\"stockAntes\")) - 2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar boletas con token de vendedor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVendedor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente no puede listar todas las boletas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mis compras (cliente)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas/mias",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas",
+                "mias"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendedor no puede cambiar el estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVendedor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas/{{idBoleta}}/estado",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas",
+                "{{idBoleta}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ANULADA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anular boleta (admin) devuelve el stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas/{{idBoleta}}/estado",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas",
+                "{{idBoleta}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ANULADA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Queda ANULADA\", function () { pm.expect(pm.response.json().estado).to.eql(\"ANULADA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El stock volvió",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stock igual al inicial\", function () { pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get(\"stockAntes\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Una boleta anulada no se puede volver a cambiar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas/{{idBoleta}}/estado",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas",
+                "{{idBoleta}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ENVIADA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte de ventas (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/reportes/resumen",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "resumen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trae el total vendido\", function () { pm.expect(pm.response.json()).to.have.property(\"totalVendido\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte de ventas con vendedor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVendedor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/reportes/resumen",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "resumen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compra con cupón inventado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ventas}}/api/v1/boletas",
+              "host": [
+                "{{ventas}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": {\n    \"nombre\": \"Camila\",\n    \"apellidos\": \"Diaz Munoz\",\n    \"correo\": \"camila@gmail.com\"\n  },\n  \"direccion\": {\n    \"calle\": \"Calle Arturo Prat 88\",\n    \"departamento\": \"\",\n    \"region\": \"Region de Valparaiso\",\n    \"comuna\": \"Vina del Mar\",\n    \"indicaciones\": \"\"\n  },\n  \"items\": [\n    {\n      \"productoId\": 1,\n      \"cantidad\": 1\n    }\n  ],\n  \"cupon\": \"GRATIS100\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar el producto de prueba (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productos}}/api/v1/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{productos}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "usuarios",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "productos",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "ventas",
+      "value": "http://localhost:8083"
+    }
+  ]
+}
