@@ -83,8 +83,8 @@ public class UsuarioService {
     }
 
     public String validarRunYCorreo(String runIngresado, String correoIngresado, Long idActual) {
-        String run = RunValidador.normalizar(runIngresado);
-        if (!RunValidador.esValido(run)) {
+        String run = ValidadorUsuario.normalizar(runIngresado);
+        if (!ValidadorUsuario.esValido(run)) {
             throw new DatosInvalidosException("run", "El run no es válido, revisa el dígito verificador");
         }
         String correo = correoIngresado.trim().toLowerCase();

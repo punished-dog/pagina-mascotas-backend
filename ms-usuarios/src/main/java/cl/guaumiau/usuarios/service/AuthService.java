@@ -2,7 +2,7 @@ package cl.guaumiau.usuarios.service;
 
 import cl.guaumiau.usuarios.dto.LoginRequest;
 import cl.guaumiau.usuarios.dto.RegistroRequest;
-import cl.guaumiau.usuarios.dto.TokenResponse;
+import cl.guaumiau.usuarios.dto.AuthResponse;
 import cl.guaumiau.usuarios.dto.UsuarioResponse;
 import cl.guaumiau.usuarios.exception.CredencialesInvalidasException;
 import cl.guaumiau.usuarios.model.Rol;
@@ -33,7 +33,7 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public TokenResponse login(LoginRequest datos) {
+    public AuthResponse login(LoginRequest datos) {
         Usuario usuario = repositorio.findByCorreoIgnoreCase(datos.correo().trim())
                 .orElseThrow(() -> new CredencialesInvalidasException(MENSAJE_LOGIN));
         if (!encoder.matches(datos.password(), usuario.getPassword())) {
@@ -43,7 +43,7 @@ public class AuthService {
     }
 
     @Transactional
-    public TokenResponse registrar(RegistroRequest datos) {
+    public AuthResponse registrar(RegistroRequest datos) {
         String run = usuarioService.validarRunYCorreo(datos.run(), datos.correo(), null);
         Usuario usuario = new Usuario();
         usuario.setRun(run);
@@ -59,7 +59,7 @@ public class AuthService {
         return generarTokens(repositorio.save(usuario));
     }
 
-    public TokenResponse renovar(String refreshToken) {
+    public AuthResponse renovar(String refreshToken) {
         Claims claims;
         try {
             claims = jwtService.validar(refreshToken);
@@ -75,8 +75,8 @@ public class AuthService {
         return generarTokens(usuario);
     }
 
-    private TokenResponse generarTokens(Usuario usuario) {
-        return new TokenResponse(
+    private AuthResponse generarTokens(Usuario usuario) {
+        return new AuthResponse(
                 jwtService.generarAccessToken(usuario),
                 jwtService.generarRefreshToken(usuario),
                 "Bearer",

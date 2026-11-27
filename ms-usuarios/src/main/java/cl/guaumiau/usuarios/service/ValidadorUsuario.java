@@ -1,8 +1,8 @@
 package cl.guaumiau.usuarios.service;
 
-public final class RunValidador {
+public final class ValidadorUsuario {
 
-    private RunValidador() {
+    private ValidadorUsuario() {
     }
 
     public static String normalizar(String run) {

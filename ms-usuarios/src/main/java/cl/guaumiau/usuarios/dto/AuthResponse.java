@@ -1,6 +1,6 @@
 package cl.guaumiau.usuarios.dto;
 
-public record TokenResponse(
+public record AuthResponse(
         String accessToken,
         String refreshToken,
         String tipo,

@@ -1,4 +1,4 @@
-package cl.guaumiau.usuarios.config;
+package cl.guaumiau.productos.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -8,15 +8,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class SwaggerConfig {
+public class OpenApiConfig {
 
     @Bean
     public OpenAPI documentacion() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("GuauMiau - ms-usuarios")
+                        .title("GuauMiau - ms-productos")
                         .version("v1")
-                        .description("Registro, inicio de sesión con JWT, perfil y administración de usuarios de la tienda GuauMiau."))
+                        .description("Catálogo de la tienda GuauMiau: categorías, productos, ofertas y control de stock."))
                 .components(new Components().addSecuritySchemes("bearerAuth",
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
     }

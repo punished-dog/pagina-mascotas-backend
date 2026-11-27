@@ -10,11 +10,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DatosIniciales implements CommandLineRunner {
+public class DataLoader implements CommandLineRunner {
 
     private final BoletaRepository boletas;
 
-    public DatosIniciales(BoletaRepository boletas) {
+    public DataLoader(BoletaRepository boletas) {
         this.boletas = boletas;
     }
 

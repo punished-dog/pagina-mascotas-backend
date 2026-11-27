@@ -9,12 +9,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DatosIniciales implements CommandLineRunner {
+public class DataLoader implements CommandLineRunner {
 
     private final UsuarioRepository repositorio;
     private final PasswordEncoder encoder;
 
-    public DatosIniciales(UsuarioRepository repositorio, PasswordEncoder encoder) {
+    public DataLoader(UsuarioRepository repositorio, PasswordEncoder encoder) {
         this.repositorio = repositorio;
         this.encoder = encoder;
     }

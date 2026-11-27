@@ -8,12 +8,12 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DatosIniciales implements CommandLineRunner {
+public class DataLoader implements CommandLineRunner {
 
     private final CategoriaRepository categorias;
     private final ProductoRepository productos;
 
-    public DatosIniciales(CategoriaRepository categorias, ProductoRepository productos) {
+    public DataLoader(CategoriaRepository categorias, ProductoRepository productos) {
         this.categorias = categorias;
         this.productos = productos;
     }

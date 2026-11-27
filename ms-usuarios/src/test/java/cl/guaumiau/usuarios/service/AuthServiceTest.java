@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import cl.guaumiau.usuarios.dto.LoginRequest;
 import cl.guaumiau.usuarios.dto.RegistroRequest;
-import cl.guaumiau.usuarios.dto.TokenResponse;
+import cl.guaumiau.usuarios.dto.AuthResponse;
 import cl.guaumiau.usuarios.exception.CredencialesInvalidasException;
 import cl.guaumiau.usuarios.model.Rol;
 import cl.guaumiau.usuarios.model.Usuario;
@@ -56,7 +56,7 @@ class AuthServiceTest {
         RegistroRequest datos = new RegistroRequest("19000015K", "Juan", "Perez", "juan@gmail.com", "juan123",
                 "Region Metropolitana de Santiago", "Maipu", "Calle 1", null, "ADMIN");
 
-        TokenResponse respuesta = authService.registrar(datos);
+        AuthResponse respuesta = authService.registrar(datos);
 
         ArgumentCaptor<Usuario> guardado = ArgumentCaptor.forClass(Usuario.class);
         org.mockito.Mockito.verify(repositorio).save(guardado.capture());
@@ -84,7 +84,7 @@ class AuthServiceTest {
     void elLoginCorrectoEntregaDosTokensDistintos() {
         when(repositorio.findByCorreoIgnoreCase("admin@duoc.cl")).thenReturn(Optional.of(usuario(1L, "admin123")));
 
-        TokenResponse respuesta = authService.login(new LoginRequest("admin@duoc.cl", "admin123"));
+        AuthResponse respuesta = authService.login(new LoginRequest("admin@duoc.cl", "admin123"));
 
         assertNotEquals(respuesta.accessToken(), respuesta.refreshToken());
         assertEquals("access", jwtService.validar(respuesta.accessToken()).get("tipo"));
@@ -103,7 +103,7 @@ class AuthServiceTest {
         Usuario admin = usuario(1L, "admin123");
         when(repositorio.findById(1L)).thenReturn(Optional.of(admin));
 
-        TokenResponse respuesta = authService.renovar(jwtService.generarRefreshToken(admin));
+        AuthResponse respuesta = authService.renovar(jwtService.generarRefreshToken(admin));
 
         assertEquals("admin@duoc.cl", respuesta.usuario().correo());
     }

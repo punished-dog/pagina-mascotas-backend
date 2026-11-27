@@ -1,4 +1,4 @@
-package cl.guaumiau.usuarios.security;
+package cl.guaumiau.ventas.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -13,11 +13,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-public class JwtFiltro extends OncePerRequestFilter {
+public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
-    public JwtFiltro(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService) {
         this.jwtService = jwtService;
     }
 
@@ -28,7 +28,8 @@ public class JwtFiltro extends OncePerRequestFilter {
         if (cabecera != null && cabecera.startsWith("Bearer ")) {
             try {
                 Claims claims = jwtService.validar(cabecera.substring(7));
-                if (JwtService.TIPO_ACCESO.equals(claims.get("tipo", String.class))) {
+                String tipo = claims.get("tipo", String.class);
+                if ("access".equals(tipo)) {
                     UsuarioToken usuario = jwtService.leerUsuario(claims);
                     UsernamePasswordAuthenticationToken autenticacion = new UsernamePasswordAuthenticationToken(
                             usuario, null, List.of(new SimpleGrantedAuthority("ROLE_" + usuario.rol())));

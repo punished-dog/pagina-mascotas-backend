@@ -3,7 +3,7 @@ package cl.guaumiau.usuarios.controller;
 import cl.guaumiau.usuarios.dto.LoginRequest;
 import cl.guaumiau.usuarios.dto.RefreshRequest;
 import cl.guaumiau.usuarios.dto.RegistroRequest;
-import cl.guaumiau.usuarios.dto.TokenResponse;
+import cl.guaumiau.usuarios.dto.AuthResponse;
 import cl.guaumiau.usuarios.dto.UsuarioResponse;
 import cl.guaumiau.usuarios.security.UsuarioToken;
 import cl.guaumiau.usuarios.service.AuthService;
@@ -36,20 +36,20 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Inicia sesión y entrega el access token y el refresh token (público)")
-    public TokenResponse login(@Valid @RequestBody LoginRequest datos) {
+    public AuthResponse login(@Valid @RequestBody LoginRequest datos) {
         return authService.login(datos);
     }
 
     @PostMapping("/registro")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crea una cuenta de cliente y deja la sesión iniciada (público)")
-    public TokenResponse registro(@Valid @RequestBody RegistroRequest datos) {
+    public AuthResponse registro(@Valid @RequestBody RegistroRequest datos) {
         return authService.registrar(datos);
     }
 
     @PostMapping("/refresh")
     @Operation(summary = "Entrega tokens nuevos usando el refresh token (público, no acepta access tokens)")
-    public TokenResponse refresh(@Valid @RequestBody RefreshRequest datos) {
+    public AuthResponse refresh(@Valid @RequestBody RefreshRequest datos) {
         return authService.renovar(datos.refreshToken());
     }
 
