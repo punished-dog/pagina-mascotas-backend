@@ -1,0 +1,69 @@
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: guaumiau-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      TZ: America/Santiago
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./bd/crear_bases.sql:/docker-entrypoint-initdb.d/crear_bases.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ms-usuarios:
+    build: ./ms-usuarios
+    container_name: guaumiau-ms-usuarios
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRETO: ${JWT_SECRETO:-clave-solo-para-desarrollo-guaumiau-2026-cambiar}
+      APP_CORS_ORIGENES: http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8081:8081"
+
+  ms-productos:
+    build: ./ms-productos
+    container_name: guaumiau-ms-productos
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRETO: ${JWT_SECRETO:-clave-solo-para-desarrollo-guaumiau-2026-cambiar}
+      APP_CORS_ORIGENES: http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8082:8082"
+
+  ms-ventas:
+    build: ./ms-ventas
+    container_name: guaumiau-ms-ventas
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-productos:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRETO: ${JWT_SECRETO:-clave-solo-para-desarrollo-guaumiau-2026-cambiar}
+      PRODUCTOS_URL: http://ms-productos:8082
+      APP_CORS_ORIGENES: http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8083:8083"
+
+volumes:
+  mysql_data:
